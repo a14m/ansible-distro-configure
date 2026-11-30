@@ -1,0 +1,168 @@
+{
+  "title": "Disk usage",
+  "uid": "disk-usage",
+  "tags": [
+    "disk",
+    "storage"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "editable": true,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Used",
+      "description": "Filesystems as in df. PVE 'local' is the root filesystem, so only thin pools are added.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (node_filesystem_size_bytes{job=\"node\",fstype=~\"ext4|xfs|btrfs\"} - node_filesystem_free_bytes{job=\"node\",fstype=~\"ext4|xfs|btrfs\"}) / ((node_filesystem_size_bytes{job=\"node\",fstype=~\"ext4|xfs|btrfs\"} - node_filesystem_free_bytes{job=\"node\",fstype=~\"ext4|xfs|btrfs\"}) + node_filesystem_avail_bytes{job=\"node\",fstype=~\"ext4|xfs|btrfs\"}) * on(instance) group_left(nodename) node_uname_info{job=\"node\"}",
+          "legendFormat": "{{nodename}} {{mountpoint}}",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * pve_disk_usage_bytes{id=~\"storage/.+\"} / pve_disk_size_bytes{id=~\"storage/.+\"} * on(id, instance) group_left(node, storage) pve_storage_info{plugintype=\"lvmthin\"}",
+          "legendFormat": "{{node}} {{storage}} (thin pool)",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 75,
+                "color": "orange"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Free",
+      "description": "Bytes available to non-root users, and unallocated thin pool space.",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "node_filesystem_avail_bytes{job=\"node\",fstype=~\"ext4|xfs|btrfs\"} * on(instance) group_left(nodename) node_uname_info{job=\"node\"}",
+          "legendFormat": "{{nodename}} {{mountpoint}}",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(pve_disk_size_bytes{id=~\"storage/.+\"} - pve_disk_usage_bytes{id=~\"storage/.+\"}) * on(id, instance) group_left(node, storage) pve_storage_info{plugintype=\"lvmthin\"}",
+          "legendFormat": "{{node}} {{storage}} (thin pool)",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "blue"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    }
+  ]
+}
