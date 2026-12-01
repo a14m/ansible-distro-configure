@@ -50,7 +50,7 @@ for this, RFC 9476). Override any `*.internal` name with the role's `*_hostname`
 ### On `rpi5.lan`
 
 | Service | `*.home.arpa` | `*.internal` | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Pi-hole | [`dns.home.arpa`](http://dns.home.arpa:8081/) | [`dns.internal`](https://dns.internal) | DNS filtering and ad blocking |
 | WireGuard Portal | [`vpn.home.arpa`](http://vpn.home.arpa:8080/) | [`vpn.internal`](https://vpn.internal) | WireGuard VPN management UI |
 | Garage S3 API | [`s3.home.arpa`](http://s3.home.arpa:3900/) | [`s3.internal`](https://s3.internal) | S3-compatible object store API |
@@ -61,7 +61,7 @@ for this, RFC 9476). Override any `*.internal` name with the role's `*_hostname`
 Each container runs on the node set by `pve_lxc_node` in its `host_vars`
 
 | Service | `*.home.arpa` | `*.internal` | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Grafana | [`monitor.home.arpa`](http://monitor.home.arpa:3000/) | [`monitor.internal`](https://monitor.internal) | Metrics dashboards |
 | Prometheus | [`metrics.home.arpa`](http://metrics.home.arpa:9090/) | [`metrics.internal`](https://metrics.internal) | Metrics collection |
 | cgit | [`git.home.arpa`](http://git.home.arpa:3000/) | - | Git browsing and SSH push/clone |
