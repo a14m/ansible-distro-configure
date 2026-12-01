@@ -63,10 +63,13 @@ journalctl -u backup-{{ backup_name }}.service -n 50
 Verify a snapshot landed:
 
 ```bash
+sudo bash <<'EOF'
 source /etc/credstore/backup-{{ backup_name }}.env
 export RESTIC_REPOSITORY="$BACKUP_REPO" RESTIC_PASSWORD="$BACKUP_PASSWORD" \
-       AWS_ACCESS_KEY_ID="$BACKUP_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$BACKUP_SECRET_ACCESS_KEY"
-restic --cache-dir "/var/cache/backup-{{ backup_name }}" snapshots
+       AWS_ACCESS_KEY_ID="$BACKUP_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$BACKUP_SECRET_ACCESS_KEY" \
+       AWS_DEFAULT_REGION="$BACKUP_S3_REGION"
+restic --no-cache snapshots
+EOF
 ```
 
 ## Restore process
@@ -77,12 +80,16 @@ restoring.
 
 ```bash
 # latest snapshot
-ansible-playbook service.yml --tags restore -e restore_target=/var/restore/git
+ansible-playbook service.yml --limit git.home.arpa --tags restore -e restore_target=/var/restore/git
 # specific snapshot (find IDs with the restic snapshots command above)
-ansible-playbook service.yml --tags restore \
+ansible-playbook service.yml --limit git.home.arpa --tags restore \
   -e restore_target=/var/restore/git -e backup_restore_id=<snapshot-id>
-# in place (overwrites live data, stops/starts backup_service)
+# replace in place (overwrites live data, stops/starts backup_service)
 ansible-playbook service.yml --limit git.home.arpa --tags restore -e restore_target=/
+# new instance: configure it first, then restore in place from a pre-rebuild snapshot
+ansible-playbook site.yml --limit git.home.arpa
+ansible-playbook service.yml --limit git.home.arpa --tags restore \
+  -e restore_target=/ -e backup_restore_id=<snapshot-id>
 ```
 
 `/usr/local/bin/restore-{{ backup_name }}` records the current owner of each live backup path, stops
@@ -97,6 +104,11 @@ ansible-playbook service.yml --limit git.home.arpa --tags restore -e restore_tar
 - Restore runs as root (not `backup_user`) - it must write into other service accounts' paths and restore their
   original permissions. Ownership is reset to the live paths' current owners, since restic restores numeric
   UID/GIDs that can map to other users on a rebuilt host (e.g. a recreated LXC).
+- Without `--limit`, every host running this role is restored.
+- On a new instance keep the same `backup_name` and pin the snapshot: a scheduled backup of the empty host becomes
+  `latest`. Check parent directory owners afterwards, they keep the snapshot's UID/GIDs.
+- With `backup_service` empty, stop the services by hand before an in-place restore.
+- An in-place restore deletes `backup_paths_exclude` files, since they aren't in the snapshot.
 - A failed restore leaves `backup_service` stopped on purpose (no service on half-restored data).
 - `restore_target` has no default - restore is destructive if misdirected, so the target is a conscious choice
   every time.
