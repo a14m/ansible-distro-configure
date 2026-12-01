@@ -66,19 +66,25 @@ Each container runs on the node set by `pve_lxc_node` in its `host_vars`
 | Prometheus | [`metrics.home.arpa`](http://metrics.home.arpa:9090/) | [`metrics.internal`](https://metrics.internal) | Metrics collection |
 | cgit | [`git.home.arpa`](http://git.home.arpa:3000/) | - | Git browsing and SSH push/clone |
 | Radicale | [`caldav.home.arpa`](http://caldav.home.arpa:5232/.web/) | - | CalDAV/CardDAV server |
-| Tailscale | `tailscale-01.home.arpa`, `tailscale-02.home.arpa` | - | Tailscale subnet routers and exit nodes, one per PVE node (failover; no HTTP vhost) |
-| Headscale | `headscale.home.arpa` | - | Self-hosted Tailscale control server (public over IPv6, LAN-only on IPv4) |
-| Loki | `logs.home.arpa` | - | Log aggregation (queried directly on port 3100) |
-| Wallos | [`subscriptions.home.arpa`](http://subscriptions.home.arpa:8282/) | [`subscriptions.internal`](https://subscriptions.internal) | Subscription/recurring-cost tracker |
-| CouchDB | `notes.home.arpa` | [`notes.internal`](https://notes.internal) | Backend for Obsidian LiveSync |
-| qBittorrent | `downloads.home.arpa` | [`downloads.internal`](https://downloads.internal) | Torrent client, bound to the VPN |
-| Prowlarr | `downloads.home.arpa` | [`search.internal`](https://search.internal) | Indexer manager for Sonarr/Radarr |
-| Sonarr | `media.home.arpa` | [`shows.internal`](https://shows.internal) | TV show library manager |
-| Radarr | `media.home.arpa` | [`movies.internal`](https://movies.internal) | Movie library manager |
-| Bazarr | `media.home.arpa` | [`subtitles.internal`](https://subtitles.internal) | Subtitles for Sonarr/Radarr |
+| Tailscale | `tailscale-01.home.arpa`<br>`tailscale-02.home.arpa` | - | Subnet routers and exit nodes |
+| Headscale | `headscale.home.arpa` | - | Tailscale control server |
+| Loki | `logs.home.arpa` | - | Log aggregation |
+| Wallos | [`subscriptions.home.arpa`](http://subscriptions.home.arpa:8282/) | [`subscriptions.internal`](https://subscriptions.internal) | Subscription tracker |
+| CouchDB | `notes.home.arpa` | [`notes.internal`](https://notes.internal) | Obsidian LiveSync backend |
+| qBittorrent | `downloads.home.arpa` | [`downloads.internal`](https://downloads.internal) | Torrent client (VPN) |
+| Prowlarr | `downloads.home.arpa` | [`search.internal`](https://search.internal) | Indexer manager |
+| Sonarr | `media.home.arpa` | [`shows.internal`](https://shows.internal) | TV shows |
+| Radarr | `media.home.arpa` | [`movies.internal`](https://movies.internal) | Movies |
+| Bazarr | `media.home.arpa` | [`subtitles.internal`](https://subtitles.internal) | Subtitles |
 | Jellyfin | `streaming.home.arpa` | [`streaming.internal`](https://streaming.internal) | Media server |
 | Seerr | `requests.home.arpa` | [`requests.internal`](https://requests.internal) | Media requests |
-| Proxmox VE | [`pve-01.lan`](https://pve-01.lan:8006/), [`pve-02.lan`](https://pve-02.lan:8006/) | - | PVE hypervisor web UI (on the nodes themselves) |
+| Proxmox VE | [`pve-01.lan`](https://pve-01.lan:8006/)<br>[`pve-02.lan`](https://pve-02.lan:8006/) | - | Hypervisor web UI |
+
+- Tailscale runs one per PVE node (failover), without an HTTP vhost.
+- Headscale is public over IPv6, LAN-only on IPv4.
+- Loki is queried directly on port 3100.
+- qBittorrent is bound to the VPN; Prowlarr and Bazarr serve Sonarr/Radarr.
+- The Proxmox VE web UI runs on the nodes themselves.
 
 `cgit_hostname` / `radicale_hostname` can instead be a public domain, for access outside the LAN via the
 `cloudflared` tunnel (`cgit_clone_prefix` keeps the LAN clone URL separate).
