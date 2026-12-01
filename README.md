@@ -71,6 +71,13 @@ Each container runs on the node set by `pve_lxc_node` in its `host_vars`
 | Loki | `logs.home.arpa` | - | Log aggregation (queried directly on port 3100) |
 | Wallos | [`subscriptions.home.arpa`](http://subscriptions.home.arpa:8282/) | [`subscriptions.internal`](https://subscriptions.internal) | Subscription/recurring-cost tracker |
 | CouchDB | `notes.home.arpa` | [`notes.internal`](https://notes.internal) | Backend for Obsidian LiveSync |
+| qBittorrent | `downloads.home.arpa` | [`downloads.internal`](https://downloads.internal) | Torrent client, bound to the VPN |
+| Prowlarr | `downloads.home.arpa` | [`search.internal`](https://search.internal) | Indexer manager for Sonarr/Radarr |
+| Sonarr | `media.home.arpa` | [`shows.internal`](https://shows.internal) | TV show library manager |
+| Radarr | `media.home.arpa` | [`movies.internal`](https://movies.internal) | Movie library manager |
+| Bazarr | `media.home.arpa` | [`subtitles.internal`](https://subtitles.internal) | Subtitles for Sonarr/Radarr |
+| Jellyfin | `streaming.home.arpa` | [`streaming.internal`](https://streaming.internal) | Media server |
+| Seerr | `requests.home.arpa` | [`requests.internal`](https://requests.internal) | Media requests |
 | Proxmox VE | [`pve-01.lan`](https://pve-01.lan:8006/), [`pve-02.lan`](https://pve-02.lan:8006/) | - | PVE hypervisor web UI (on the nodes themselves) |
 
 `cgit_hostname` / `radicale_hostname` can instead be a public domain, for access outside the LAN via the
