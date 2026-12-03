@@ -6,7 +6,7 @@ Installs Caddy with an internal CA (`cert_issuer internal`) and imports vhosts f
 
 - `caddy_metrics_port` dedicated `/metrics`-only listener; empty (default) disables it.
 - `caddy_acme_email` Let's Encrypt account email for vhosts using a real ACME issuer.
-- `caddy_pki_root_cert` / `caddy_pki_root_key` PEM root pair pinned for the internal CA (optional, set both).
+- The internal CA root comes from the `root-ca` role (`root_ca_cert` / `root_ca_key` to pin it).
 
 ## CA root certificate
 
@@ -19,23 +19,12 @@ bootstrap before HTTPS works):
 - Serves the file, not the admin API (`/pki/ca/local/certificates`) - that bundles root+intermediate, which iOS
   can't install as one cert.
 
-Unpinned, Caddy generates the root on first use (`/certificate` 404s until some `*.internal` site has converged)
-and a rebuilt host gets a new one, so every device has to re-trust it.
+## Root CA
 
-## Pinned CA root
-
-The pair is deployed to `/etc/caddy/pki/` and the `pki` app points at it, so a rebuilt host keeps the root devices
-already trust. Intermediate and leaf certs stay in Caddy's storage and are reissued from it.
-
-Generate a pair (root lifetime must exceed the intermediate's, 7 days by default):
-
-```sh
-openssl ecparam -name prime256v1 -genkey -noout -out root.key
-openssl req -x509 -new -key root.key -sha256 -days 3650 -subj "/CN=Home Local Authority" \
-  -addext "basicConstraints=critical,CA:TRUE,pathlen:1" \
-  -addext "keyUsage=critical,keyCertSign,cRLSign" \
-  -out root.crt
-```
+The `root-ca` role puts the root in `/etc/caddy/pki/` (pinned from `root_ca_cert`/`root_ca_key`, or generated
+name-constrained) and the `pki` app points at it. Unpinned, a rebuilt host gets a new root, so every device has to
+re-trust it. Intermediate and leaf certs stay in Caddy's storage and are reissued from it. See
+`roles/root-ca/README.md` to generate a pinned pair.
 
 ## Trusting the root
 

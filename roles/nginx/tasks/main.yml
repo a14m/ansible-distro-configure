@@ -74,6 +74,25 @@
     mode: "0600"
   when: not nginx_ssl_cert_check.stat.exists or not nginx_ssl_key_check.stat.exists
 
+# After the install, which creates nginx_user; the vhost role signs with the key as root
+- name: "Configure internal root CA"
+  ansible.builtin.include_role:
+    name: "root-ca"
+  vars:
+    root_ca_dir: "/etc/nginx/pki"
+    root_ca_group: "{{ nginx_user }}"
+
+# Before nginx.conf, whose nginx -t also validates conf.d
+- name: "Create CA certificate server configuration"
+  become: true
+  ansible.builtin.template:
+    src: "ca.conf.j2"
+    dest: "/etc/nginx/conf.d/ca.conf"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  notify: "Restart nginx"
+
 - name: "Create nginx configuration"
   become: true
   ansible.builtin.template:

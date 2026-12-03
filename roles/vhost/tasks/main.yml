@@ -1,4 +1,36 @@
 ---
+# Before the vhost config, which nginx -T only validates once the certificate exists.
+# Covers the first server_name; a new name means a new file, so it's issued like a missing one.
+- name: "Issue nginx TLS certificate for {{ vhost_name }}"
+  become: true
+  delegate_to: "{{ vhost_proxy_host }}"
+  when: vhost_proxy_type == "nginx"
+  vars:
+    vhost_cert_name: "{{ vhost_nginx_content | regex_search('server_name\\s+([^\\s;]+)', '\\1') | first }}"
+  block:
+    - name: "Check nginx TLS certificate for {{ vhost_name }}"
+      ansible.builtin.command:
+        cmd: "openssl x509 -in /etc/nginx/pki/{{ vhost_cert_name }}.crt -noout -checkend 2592000"
+      register: vhost_cert_check
+      changed_when: false
+      failed_when: false
+
+    # Missing, or expiring within 30 days
+    - name: "Issue nginx TLS certificate for {{ vhost_name }}"
+      when: vhost_cert_check.rc != 0
+      ansible.builtin.command:
+        cmd: >
+          openssl req -x509 -CA /etc/nginx/pki/root.crt -CAkey /etc/nginx/pki/root.key
+          -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 397
+          -keyout /etc/nginx/pki/{{ vhost_cert_name }}.key -out /etc/nginx/pki/{{ vhost_cert_name }}.crt
+          -subj "/CN={{ vhost_cert_name }}"
+          -addext "subjectAltName=DNS:{{ vhost_cert_name }}"
+          -addext "basicConstraints=critical,CA:FALSE"
+          -addext "keyUsage=critical,digitalSignature"
+          -addext "extendedKeyUsage=serverAuth"
+      changed_when: true
+      notify: "Restart proxy"
+
 - name: "Create nginx vhost configuration for {{ vhost_name }}"
   become: true
   delegate_to: "{{ vhost_proxy_host }}"

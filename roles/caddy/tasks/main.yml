@@ -1,13 +1,4 @@
 ---
-- name: "Assert pinned CA root certificate and key are set together"
-  when: caddy_pki_root_cert is defined or caddy_pki_root_key is defined
-  ansible.builtin.assert:
-    that:
-      - caddy_pki_root_cert is defined
-      - caddy_pki_root_key is defined
-    fail_msg: "caddy_pki_root_cert and caddy_pki_root_key are required together"
-    quiet: true
-
 - name: "Stop and disable nginx"
   become: true
   ansible.builtin.service:
@@ -15,9 +6,6 @@
     state: "stopped"
     enabled: false
   failed_when: false
-
-- name: "Include OS-specific variables"
-  ansible.builtin.include_vars: "{{ ansible_facts.os_family | lower }}.yml"
 
 - name: "Include OS-specific installation tasks"
   ansible.builtin.include_tasks: "install-{{ ansible_facts.os_family | lower }}.yml"
@@ -53,43 +41,14 @@
     access_time: "preserve"
     modification_time: "preserve"
 
-- name: "Configure pinned internal CA root"
-  when: caddy_pki_root_cert is defined
-  become: true
-  notify: "Restart caddy"
-  block:
-    - name: "Ensure caddy pki directory exists"
-      ansible.builtin.file:
-        path: "/etc/caddy/pki"
-        state: "directory"
-        owner: "root"
-        group: "caddy"
-        mode: "0750"
-
-    - name: "Deploy internal CA root certificate"
-      ansible.builtin.copy:
-        content: "{{ caddy_pki_root_cert }}"
-        dest: "/etc/caddy/pki/root.crt"
-        owner: "root"
-        group: "caddy"
-        mode: "0640"
-
-    - name: "Deploy internal CA root key"
-      ansible.builtin.copy:
-        content: "{{ caddy_pki_root_key }}"
-        dest: "/etc/caddy/pki/root.key"
-        owner: "root"
-        group: "caddy"
-        mode: "0640"
-      no_log: true
-
-- name: "Remove pinned internal CA root when not pinned"
-  when: caddy_pki_root_cert is not defined
-  become: true
-  ansible.builtin.file:
-    path: "/etc/caddy/pki"
-    state: "absent"
-  notify: "Restart caddy"
+# After the install, which creates the caddy group; Caddy signs its intermediate as the caddy user
+- name: "Configure internal root CA"
+  ansible.builtin.include_role:
+    name: "root-ca"
+  vars:
+    root_ca_dir: "/etc/caddy/pki"
+    root_ca_group: "caddy"
+    root_ca_key_group: "caddy"
 
 - name: "Create CA root certificate vhost configuration"
   become: true

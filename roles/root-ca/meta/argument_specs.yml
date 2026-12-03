@@ -1,0 +1,27 @@
+---
+argument_specs:
+  main:
+    options:
+      root_ca_dir:
+        type: "str"
+        description: "Directory for root.crt and root.key (e.g. /etc/caddy/pki)"
+        required: true
+      root_ca_group:
+        type: "str"
+        description: "Group that can read the directory and root.crt - the proxy's service group"
+        required: true
+      root_ca_key_group:
+        type: "str"
+        description: "Group that can read root.key; the proxy's group only if it signs as that user (Caddy)"
+        default: "root"
+      root_ca_cert:
+        type: "str"
+        description: >-
+          PEM root pinned for the CA (with root_ca_key), so rebuilds keep the root devices trust.
+          Undefined generates one on first run.
+        required: false
+      root_ca_key:
+        type: "str"
+        description: "PEM private key for root_ca_cert"
+        required: false
+        no_log: true

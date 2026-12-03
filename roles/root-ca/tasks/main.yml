@@ -1,0 +1,71 @@
+---
+- name: "Assert pinned root CA certificate and key are set together"
+  when: root_ca_cert is defined or root_ca_key is defined
+  ansible.builtin.assert:
+    that:
+      - root_ca_cert is defined
+      - root_ca_key is defined
+    fail_msg: "root_ca_cert and root_ca_key are required together"
+    quiet: true
+
+- name: "Create root CA directory"
+  become: true
+  ansible.builtin.file:
+    path: "{{ root_ca_dir }}"
+    state: "directory"
+    owner: "root"
+    group: "{{ root_ca_group }}"
+    mode: "0750"
+
+- name: "Deploy pinned root CA"
+  when: root_ca_cert is defined
+  become: true
+  notify: "Root CA changed"
+  block:
+    - name: "Deploy pinned root CA certificate"
+      ansible.builtin.copy:
+        content: "{{ root_ca_cert }}"
+        dest: "{{ root_ca_dir }}/root.crt"
+        owner: "root"
+        group: "{{ root_ca_group }}"
+        mode: "0640"
+
+    - name: "Deploy pinned root CA key"
+      ansible.builtin.copy:
+        content: "{{ root_ca_key }}"
+        dest: "{{ root_ca_dir }}/root.key"
+        owner: "root"
+        group: "{{ root_ca_key_group }}"
+        mode: "0640"
+      no_log: true
+
+# Only signs names under these domains, so a stolen key can't impersonate other sites
+- name: "Generate root CA"
+  when: root_ca_cert is not defined
+  become: true
+  notify: "Root CA changed"
+  block:
+    - name: "Generate root CA certificate and key"
+      ansible.builtin.command:
+        cmd: >
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650
+          -keyout {{ root_ca_dir }}/root.key -out {{ root_ca_dir }}/root.crt
+          -subj "/CN=Homelab Root CA"
+          -addext "basicConstraints=critical,CA:TRUE,pathlen:1"
+          -addext "keyUsage=critical,keyCertSign,cRLSign"
+          -addext "nameConstraints=critical,{{ root_ca_name_constraints | join(',') }}"
+        creates: "{{ root_ca_dir }}/root.crt"
+
+    - name: "Set generated root CA certificate permissions"
+      ansible.builtin.file:
+        path: "{{ root_ca_dir }}/root.crt"
+        owner: "root"
+        group: "{{ root_ca_group }}"
+        mode: "0640"
+
+    - name: "Set generated root CA key permissions"
+      ansible.builtin.file:
+        path: "{{ root_ca_dir }}/root.key"
+        owner: "root"
+        group: "{{ root_ca_key_group }}"
+        mode: "0640"

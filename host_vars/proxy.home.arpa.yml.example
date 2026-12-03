@@ -29,12 +29,12 @@ pve_lxc_ssh_private_key: |
   -----END OPENSSH PRIVATE KEY-----
 
 caddy_metrics_port: "9091"
-# Optional: pin the internal CA root (see roles/caddy/README.md to generate a pair)
-# caddy_pki_root_cert: |
+# Optional: pin the internal CA root (see roles/root-ca/README.md to generate a pair)
+# root_ca_cert: |
 #   -----BEGIN CERTIFICATE-----
 #   ...
 #   -----END CERTIFICATE-----
-# caddy_pki_root_key: |
+# root_ca_key: |
 #   -----BEGIN EC PRIVATE KEY-----
 #   ...
 #   -----END EC PRIVATE KEY-----

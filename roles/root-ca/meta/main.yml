@@ -1,0 +1,22 @@
+---
+dependencies:
+  - role: "openssl"
+galaxy_info:
+  author: "a14m"
+  description: "Deploy a pinned root CA, or generate a name-constrained one, for the reverse proxy's internal certs"
+  license: "MIT"
+  min_ansible_version: "2.18"
+  platforms:
+    - name: "ArchLinux"
+      versions:
+        - "all"
+    - name: "Ubuntu"
+      versions:
+        - "noble"
+    - name: "Debian"
+      versions:
+        - "bookworm"
+        - "trixie"
+    - name: "Alpine"
+      versions:
+        - "all"

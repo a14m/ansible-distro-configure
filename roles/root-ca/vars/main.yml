@@ -1,0 +1,7 @@
+---
+root_ca_name_constraints:
+  - "permitted;DNS:internal"
+  - "permitted;DNS:home.arpa"
+  - "permitted;DNS:lan"
+  - "excluded;IP:0.0.0.0/0.0.0.0"
+  - "excluded;IP:0:0:0:0:0:0:0:0/0:0:0:0:0:0:0:0"

@@ -1,5 +1,6 @@
 ---
 - name: "Restart nginx"
+  listen: "Root CA changed"
   become: true
   ansible.builtin.service:
     name: "nginx"
