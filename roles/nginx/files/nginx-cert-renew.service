@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew nginx vhost certificates
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nginx-cert-renew

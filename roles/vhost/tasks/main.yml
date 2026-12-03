@@ -1,33 +1,15 @@
 ---
 # Before the vhost config, which nginx -T only validates once the certificate exists.
-# A new server name means a new file, so it's issued like a missing one.
+# The nginx role's script issues it and renews it daily from then on.
 - name: "Issue nginx TLS certificate for {{ vhost_name }}"
   become: true
   delegate_to: "{{ vhost_proxy_host }}"
   when: vhost_proxy_type == "nginx" and vhost_server_name is defined
-  block:
-    - name: "Check nginx TLS certificate for {{ vhost_name }}"
-      ansible.builtin.command:
-        cmd: "openssl x509 -in /etc/nginx/pki/{{ vhost_server_name }}.crt -noout -checkend 2592000"
-      register: vhost_cert_check
-      changed_when: false
-      failed_when: false
-
-    # Missing, or expiring within 30 days
-    - name: "Issue nginx TLS certificate for {{ vhost_name }}"
-      when: vhost_cert_check.rc != 0
-      ansible.builtin.command:
-        cmd: >
-          openssl req -x509 -CA /etc/ssl/root-ca/root.crt -CAkey /etc/ssl/root-ca/root.key
-          -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 397
-          -keyout /etc/nginx/pki/{{ vhost_server_name }}.key -out /etc/nginx/pki/{{ vhost_server_name }}.crt
-          -subj "/CN={{ vhost_server_name }}"
-          -addext "subjectAltName=DNS:{{ vhost_server_name }}"
-          -addext "basicConstraints=critical,CA:FALSE"
-          -addext "keyUsage=critical,digitalSignature"
-          -addext "extendedKeyUsage=serverAuth"
-      changed_when: true
-      notify: "Restart proxy"
+  ansible.builtin.command:
+    cmd: "/usr/local/bin/nginx-cert-renew {{ vhost_server_name }}"
+  register: vhost_cert
+  changed_when: "'issued' in vhost_cert.stdout"
+  notify: "Restart proxy"
 
 - name: "Create nginx vhost configuration for {{ vhost_name }}"
   become: true

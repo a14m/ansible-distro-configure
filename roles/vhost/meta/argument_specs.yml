@@ -9,8 +9,8 @@ argument_specs:
       vhost_server_name:
         type: "str"
         description: >-
-          The vhost's server_name; with nginx, an internal CA certificate is issued as
-          /etc/nginx/pki/<server_name>.crt/.key for the template to use. Undefined skips it
+          The vhost's server_name; with nginx, a 90-day internal CA certificate (renewed daily with 30 days
+          or less left) is issued as /etc/nginx/pki/<server_name>.crt/.key for the template. Undefined skips it
           (a vhost with its own certificate, like headscale's ACME one)
         required: false
       vhost_nginx_content:

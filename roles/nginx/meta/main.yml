@@ -2,6 +2,8 @@
 dependencies:
   - role: "openssl"
   - role: "logrotate"
+  - role: "busybox-openrc"
+    when: ansible_facts.service_mgr == "openrc"
 galaxy_info:
   author: "a14m"
   description: "Configure basic distro nginx reverse proxy"

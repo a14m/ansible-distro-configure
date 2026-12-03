@@ -1,0 +1,31 @@
+#!/bin/sh
+# Issues 90-day vhost certificates from the internal root CA, renewing them with 30 days or less left.
+# With names (vhost role): only those. Without (daily job): all in /etc/nginx/pki, then reloads nginx.
+set -eu
+cd /etc/nginx/pki
+
+reload=0
+if [ "$#" -eq 0 ]; then
+  reload=1
+  for crt in *.crt; do
+    [ -e "$crt" ] && set -- "$@" "${crt%.crt}"
+  done
+fi
+
+renewed=0
+for name in "$@"; do
+  openssl x509 -in "$name.crt" -noout -checkend 2592000 >/dev/null 2>&1 && continue
+  openssl req -x509 -CA /etc/ssl/root-ca/root.crt -CAkey /etc/ssl/root-ca/root.key \
+    -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 90 \
+    -keyout "$name.key" -out "$name.crt" -subj "/CN=$name" \
+    -addext "subjectAltName=DNS:$name" \
+    -addext "basicConstraints=critical,CA:FALSE" \
+    -addext "keyUsage=critical,digitalSignature" \
+    -addext "extendedKeyUsage=serverAuth"
+  echo "issued $name"
+  renewed=1
+done
+
+if [ "$reload" -eq 1 ] && [ "$renewed" -eq 1 ]; then
+  nginx -s reload
+fi

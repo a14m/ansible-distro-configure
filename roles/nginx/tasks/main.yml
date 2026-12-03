@@ -121,6 +121,59 @@
     state: "started"
     enabled: true
 
+# Issues the vhost certificates (called by the vhost role) and renews them daily
+- name: "Deploy nginx certificate renewal script"
+  become: true
+  ansible.builtin.copy:
+    src: "nginx-cert-renew"
+    dest: "/usr/local/bin/nginx-cert-renew"
+    owner: "root"
+    group: "root"
+    mode: "0755"
+
+- name: "Schedule nginx certificate renewal (systemd)"
+  when: ansible_facts.service_mgr == "systemd"
+  become: true
+  block:
+    - name: "Deploy nginx certificate renewal units"
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: "root"
+        group: "root"
+        mode: "0644"
+      loop:
+        - "nginx-cert-renew.service"
+        - "nginx-cert-renew.timer"
+
+    - name: "Enable and start nginx certificate renewal timer"
+      ansible.builtin.systemd_service:
+        name: "nginx-cert-renew.timer"
+        enabled: true
+        state: "started"
+        daemon_reload: true
+
+- name: "Schedule nginx certificate renewal (OpenRC)"
+  when: ansible_facts.service_mgr == "openrc"
+  become: true
+  block:
+    - name: "Deploy nginx certificate renewal crontab entry"
+      ansible.builtin.blockinfile:
+        path: "/etc/crontabs/root"
+        marker: "# {mark} ANSIBLE NGINX CERT RENEW CRON"
+        block: "0 3 * * * /usr/local/bin/nginx-cert-renew >> /var/log/nginx/cert-renew.log 2>&1"
+        create: true
+        owner: "root"
+        group: "root"
+        mode: "0600"
+      notify: "Restart crond"
+
+    - name: "Enable and start crond"
+      ansible.builtin.service:
+        name: "crond"
+        enabled: true
+        state: "started"
+
 # Create logrotate configurations
 # Rotate weekly
 # Keep 3 month (12 rotations)

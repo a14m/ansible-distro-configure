@@ -5,3 +5,9 @@
   ansible.builtin.service:
     name: "nginx"
     state: "restarted"
+
+- name: "Restart crond"
+  become: true
+  ansible.builtin.service:
+    name: "crond"
+    state: "restarted"
