@@ -62,5 +62,6 @@
         name: "vhost"
       vars:
         vhost_name: "garage-webui"
+        vhost_server_name: "{{ garage_webui_hostname }}"
         vhost_nginx_content: "{{ lookup('template', 'garage-webui.nginx.conf.j2') }}"
         vhost_caddy_content: "{{ lookup('template', 'garage-webui.caddy.j2') }}"

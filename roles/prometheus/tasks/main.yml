@@ -60,5 +60,6 @@
     name: "vhost"
   vars:
     vhost_name: "prometheus"
+    vhost_server_name: "{{ prometheus_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'prometheus.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'prometheus.caddy.j2') }}"

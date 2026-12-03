@@ -1,14 +1,19 @@
 server {
     listen 80;
     listen [::]:80;
+    listen 443 ssl;
+    listen [::]:443 ssl;
 
     server_name {{ qbittorrent_hostname }};
+
+    ssl_certificate /etc/nginx/pki/{{ qbittorrent_hostname }}.crt;
+    ssl_certificate_key /etc/nginx/pki/{{ qbittorrent_hostname }}.key;
 
     # Links from other sites get a 401 (CSRF check on Referer) and no SameSite=Strict login cookie, so reload
     # the landing page from this site first
     location = / {
+        default_type "text/html; charset=utf-8";
         if ($http_sec_fetch_site = "cross-site") {
-            default_type "text/html; charset=utf-8";
             return 200 '<meta http-equiv="refresh" content="0;url=/">';
         }
         proxy_pass http://{{ network_ipv4_address }}:{{ qbittorrent_webui_port }};

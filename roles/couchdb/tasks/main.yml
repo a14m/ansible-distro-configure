@@ -92,5 +92,6 @@
     name: "vhost"
   vars:
     vhost_name: "couchdb"
+    vhost_server_name: "{{ couchdb_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'couchdb.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'couchdb.caddy.j2') }}"

@@ -114,5 +114,6 @@
     name: "vhost"
   vars:
     vhost_name: "cgit"
+    vhost_server_name: "{{ cgit_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'cgit.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'cgit.caddy.j2') }}"

@@ -156,5 +156,6 @@
     name: "vhost"
   vars:
     vhost_name: "garage"
+    vhost_server_name: "{{ garage_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'garage.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'garage.caddy.j2') }}"

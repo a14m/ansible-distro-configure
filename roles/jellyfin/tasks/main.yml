@@ -276,5 +276,6 @@
     name: "vhost"
   vars:
     vhost_name: "jellyfin"
+    vhost_server_name: "{{ jellyfin_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'jellyfin.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'jellyfin.caddy.j2') }}"

@@ -191,5 +191,6 @@
     name: "vhost"
   vars:
     vhost_name: "bazarr"
+    vhost_server_name: "{{ bazarr_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'bazarr.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'bazarr.caddy.j2') }}"

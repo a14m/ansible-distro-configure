@@ -109,5 +109,6 @@
     name: "vhost"
   vars:
     vhost_name: "wallos"
+    vhost_server_name: "{{ wallos_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'wallos.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'wallos.caddy.j2') }}"

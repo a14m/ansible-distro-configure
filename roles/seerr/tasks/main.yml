@@ -226,5 +226,6 @@
     name: "vhost"
   vars:
     vhost_name: "seerr"
+    vhost_server_name: "{{ seerr_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'seerr.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'seerr.caddy.j2') }}"

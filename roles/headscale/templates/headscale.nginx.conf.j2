@@ -1,8 +1,11 @@
 server {
-    listen {{ headscale_vhost_port }};
-    listen [::]:{{ headscale_vhost_port }};
+    listen {{ headscale_vhost_port }} ssl;
+    listen [::]:{{ headscale_vhost_port }} ssl;
 
     server_name {{ headscale_hostname }};
+
+    ssl_certificate /etc/ssl/acme/{{ headscale_hostname }}.fullchain.pem;
+    ssl_certificate_key /etc/ssl/acme/{{ headscale_hostname }}.key.pem;
 
     location / {
         proxy_pass http://{{ network_ipv4_address }}:{{ headscale_port }};

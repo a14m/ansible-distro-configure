@@ -101,5 +101,6 @@
     name: "vhost"
   vars:
     vhost_name: "radicale"
+    vhost_server_name: "{{ radicale_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'radicale.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'radicale.caddy.j2') }}"

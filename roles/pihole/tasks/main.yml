@@ -166,5 +166,6 @@
     name: "vhost"
   vars:
     vhost_name: "pihole"
+    vhost_server_name: "{{ pihole_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'pihole.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'pihole.caddy.j2') }}"

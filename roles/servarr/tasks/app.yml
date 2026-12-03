@@ -115,5 +115,6 @@
     name: "vhost"
   vars:
     vhost_name: "{{ servarr_app }}"
+    vhost_server_name: "{{ servarr_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'servarr.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'servarr.caddy.j2') }}"

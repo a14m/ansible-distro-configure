@@ -164,5 +164,6 @@
     name: "vhost"
   vars:
     vhost_name: "qbittorrent"
+    vhost_server_name: "{{ qbittorrent_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'qbittorrent.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'qbittorrent.caddy.j2') }}"

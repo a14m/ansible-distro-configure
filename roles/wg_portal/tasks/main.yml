@@ -102,5 +102,6 @@
     name: "vhost"
   vars:
     vhost_name: "wg-portal"
+    vhost_server_name: "{{ wg_portal_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'wg_portal.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'wg_portal.caddy.j2') }}"

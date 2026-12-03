@@ -1,8 +1,13 @@
 server {
     listen 80;
     listen [::]:80;
+    listen 443 ssl;
+    listen [::]:443 ssl;
 
     server_name {{ pihole_hostname }};
+
+    ssl_certificate /etc/nginx/pki/{{ pihole_hostname }}.crt;
+    ssl_certificate_key /etc/nginx/pki/{{ pihole_hostname }}.key;
 
     access_log /var/log/nginx/access.log;
     error_log /var/log/nginx/error.log;

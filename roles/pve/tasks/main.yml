@@ -113,5 +113,6 @@
     name: "vhost"
   vars:
     vhost_name: "pve"
+    vhost_server_name: "{{ pve_hostname }}"
     vhost_nginx_content: "{{ lookup('template', 'pve.nginx.conf.j2') }}"
     vhost_caddy_content: "{{ lookup('template', 'pve.caddy.j2') }}"
