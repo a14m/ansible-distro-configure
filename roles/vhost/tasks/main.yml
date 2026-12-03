@@ -18,7 +18,7 @@
       when: vhost_cert_check.rc != 0
       ansible.builtin.command:
         cmd: >
-          openssl req -x509 -CA /etc/nginx/pki/root.crt -CAkey /etc/nginx/pki/root.key
+          openssl req -x509 -CA /etc/ssl/root-ca/root.crt -CAkey /etc/ssl/root-ca/root.key
           -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 397
           -keyout /etc/nginx/pki/{{ vhost_server_name }}.key -out /etc/nginx/pki/{{ vhost_server_name }}.crt
           -subj "/CN={{ vhost_server_name }}"

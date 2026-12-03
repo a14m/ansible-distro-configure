@@ -2,10 +2,6 @@
 argument_specs:
   main:
     options:
-      root_ca_dir:
-        type: "str"
-        description: "Directory for root.crt and root.key (e.g. /etc/caddy/pki)"
-        required: true
       root_ca_group:
         type: "str"
         description: "Group that can read the directory and root.crt - the proxy's service group"

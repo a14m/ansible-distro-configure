@@ -1,6 +1,6 @@
 http://{{ inventory_hostname }} {
 	handle /certificate {
-		root * /etc/caddy/pki
+		root * /etc/ssl/root-ca
 		rewrite * /root.crt
 		file_server
 		header Content-Type "application/x-x509-ca-cert"

@@ -46,7 +46,6 @@
   ansible.builtin.include_role:
     name: "root-ca"
   vars:
-    root_ca_dir: "/etc/caddy/pki"
     root_ca_group: "caddy"
     root_ca_key_group: "caddy"
 

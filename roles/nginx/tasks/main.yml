@@ -79,8 +79,17 @@
   ansible.builtin.include_role:
     name: "root-ca"
   vars:
-    root_ca_dir: "/etc/nginx/pki"
     root_ca_group: "{{ nginx_user }}"
+
+# Vhost certificates, issued by the vhost role; only the root nginx master reads them
+- name: "Create nginx PKI directory"
+  become: true
+  ansible.builtin.file:
+    path: "/etc/nginx/pki"
+    state: "directory"
+    owner: "root"
+    group: "root"
+    mode: "0700"
 
 # Before nginx.conf, whose nginx -t also validates conf.d
 - name: "Create CA certificate server configuration"

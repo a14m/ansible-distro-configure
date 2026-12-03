@@ -21,7 +21,7 @@ bootstrap before HTTPS works):
 
 ## Root CA
 
-The `root-ca` role puts the root in `/etc/caddy/pki/` (pinned from `root_ca_cert`/`root_ca_key`, or generated
+The `root-ca` role puts the root in `/etc/ssl/root-ca/` (pinned from `root_ca_cert`/`root_ca_key`, or generated
 name-constrained) and the `pki` app points at it. Unpinned, a rebuilt host gets a new root, so every device has to
 re-trust it. Intermediate and leaf certs stay in Caddy's storage and are reissued from it. See
 `roles/root-ca/README.md` to generate a pinned pair.

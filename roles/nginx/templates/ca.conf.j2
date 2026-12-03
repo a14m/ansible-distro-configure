@@ -5,7 +5,7 @@ server {
     server_name {{ inventory_hostname }};
 
     location = /certificate {
-        alias /etc/nginx/pki/root.crt;
+        alias /etc/ssl/root-ca/root.crt;
         types { }
         default_type "application/x-x509-ca-cert";
         add_header Content-Disposition "attachment; filename=root.crt" always;

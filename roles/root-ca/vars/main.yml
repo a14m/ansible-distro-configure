@@ -1,4 +1,6 @@
 ---
+# Shared by both proxies, so switching between them keeps the root devices trust
+root_ca_dir: "/etc/ssl/root-ca"
 root_ca_name_constraints:
   - "permitted;DNS:internal"
   - "permitted;DNS:home.arpa"

@@ -1,11 +1,10 @@
 # Ansible Role: root-ca
 
-Puts the root CA for the proxy's `*.internal` certificates in `root_ca_dir` (`root.crt`, `root.key`). Included by
+Puts the root CA for the proxy's `*.internal` certificates in `/etc/ssl/root-ca` (`root.crt`, `root.key`). Included by
 the `caddy` and `nginx` roles, so both proxies sign with the same root and devices only trust it once.
 
 ## Role Variables
 
-- `root_ca_dir` directory for the pair (required).
 - `root_ca_group` group that reads the directory and `root.crt`, i.e. the proxy's service group (required).
 - `root_ca_key_group` group that reads `root.key` (default: `root`); Caddy signs as its own user, so it passes
   `caddy`.
