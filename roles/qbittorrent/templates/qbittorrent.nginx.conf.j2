@@ -4,15 +4,14 @@ server {
 
     server_name {{ qbittorrent_hostname }};
 
-    # qBittorrent rejects a cross-site Referer (401); drop it on the landing page so links from other sites open it
+    # Links from other sites get a 401 (CSRF check on Referer) and no SameSite=Strict login cookie, so reload
+    # the landing page from this site first
     location = / {
+        if ($http_sec_fetch_site = "cross-site") {
+            default_type "text/html; charset=utf-8";
+            return 200 '<meta http-equiv="refresh" content="0;url=/">';
+        }
         proxy_pass http://{{ network_ipv4_address }}:{{ qbittorrent_webui_port }};
-        # Any proxy_set_header here drops the inherited ones from nginx.conf, so repeat them
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Referer "";
     }
 
     location / {

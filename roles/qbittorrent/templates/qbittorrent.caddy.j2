@@ -1,6 +1,11 @@
 {{ qbittorrent_hostname }} {
-	# qBittorrent rejects a cross-site Referer (401); drop it on the landing page so links from other sites open it
-	@landing path /
-	request_header @landing -Referer
+	# Links from other sites get a 401 (CSRF check on Referer) and no SameSite=Strict login cookie, so reload
+	# the landing page from this site first
+	@crosssite {
+		path /
+		header Sec-Fetch-Site cross-site
+	}
+	header @crosssite Content-Type "text/html; charset=utf-8"
+	respond @crosssite `<meta http-equiv="refresh" content="0;url=/">` 200
 	reverse_proxy {{ network_ipv4_address }}:{{ qbittorrent_webui_port }}
 }
