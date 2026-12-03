@@ -1,3 +1,6 @@
 {{ qbittorrent_hostname }} {
+	# qBittorrent rejects a cross-site Referer (401); drop it on the landing page so links from other sites open it
+	@landing path /
+	request_header @landing -Referer
 	reverse_proxy {{ network_ipv4_address }}:{{ qbittorrent_webui_port }}
 }
