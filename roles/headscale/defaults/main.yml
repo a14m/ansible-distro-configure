@@ -13,3 +13,4 @@ headscale_derp_urls:
 headscale_node_expiry: "0"
 headscale_users: []
 headscale_policy_auto_approve_routes: []
+headscale_dns_split: {}

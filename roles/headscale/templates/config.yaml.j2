@@ -49,6 +49,8 @@ policy:
 dns:
   magic_dns: false
   override_local_dns: false
+  nameservers:
+    split: {{ headscale_dns_split | to_json }}
 
 unix_socket: "/var/run/headscale/headscale.sock"
 unix_socket_permission: "0770"

@@ -50,6 +50,12 @@ argument_specs:
         elements: "str"
         description: "Subnet routes auto-approved on first advertisement, no manual approval needed"
         default: []
+      headscale_dns_split:
+        type: "dict"
+        description: >-
+          Split DNS: domain -> nameserver IPs, e.g. {"internal": ["10.0.0.254"]}. Sent to clients that accept
+          DNS from the tailnet; the nameservers must be reachable (e.g. via an advertised subnet route)
+        default: {}
       headscale_acme_email:
         type: "str"
         description: "Let's Encrypt account email, passed to the acme-certificate role"

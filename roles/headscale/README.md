@@ -23,7 +23,8 @@ headscale_acme_cloudflare_api_token: "..."   # Zone.DNS:Edit scoped to the zone 
   is what carries external/cellular traffic. Needs `network_ipv6_method: "auto"` on the Proxmox
   host (`roles/network`) and a matching AAAA record; IPv4 access stays LAN-only.
 - DERP uses Tailscale's public mesh - no port forward needed.
-- MagicDNS is off - clients here run `--accept-dns=false`, use Pi-hole instead.
+- MagicDNS is off. `headscale_dns_split` sends LAN domains (e.g. `internal`) to Pi-hole, for clients with
+  `--accept-dns` (iOS/macOS default); the subnet routers run `--accept-dns=false` and use Pi-hole directly.
 - `headscale_users` are created if missing; preauth keys aren't - mint manually (below).
 - `headscale_policy_auto_approve_routes` auto-approves subnet routes + exit-node for a reserved
   "headscale" user this role always creates.
