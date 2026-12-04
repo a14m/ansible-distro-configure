@@ -190,9 +190,7 @@
         notifempty
         create 0644 root root
         postrotate
-          if [ -f /var/run/nginx.pid ]; then
-            kill -USR1 `cat /var/run/nginx.pid`
-          fi
+          nginx -s reopen >/dev/null 2>&1 || true
         endscript
       }
     dest: "/etc/logrotate.d/nginx"
