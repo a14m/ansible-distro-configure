@@ -5,7 +5,7 @@ jellyfin_client: 'MediaBrowser Client="Ansible", Device="Ansible", DeviceId="ans
 # Created by the setup wizard, and used to log in: the first user marked admin
 jellyfin_setup_admin: "{{ jellyfin_users | selectattr('admin', 'defined') | selectattr('admin') | first }}"
 
-# Options for libraries the role creates. /data is mounted read-only: nothing is saved next to the media
+# Options for libraries the role creates: nothing is saved next to the media
 jellyfin_library_options:
   EnableRealtimeMonitor: true   # new imports show up right away
   SaveLocalMetadata: false   # artwork stays in Jellyfin's own folder

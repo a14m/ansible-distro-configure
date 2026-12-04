@@ -14,6 +14,8 @@ and adds its web UI vhost.
 - `jellyfin_plugins` `{name, url, config, settings}` plugins from their release zips (default: `[]`): unpacked
   into `plugins/<name>`, with `settings` (`{key, value}`, strings) kept in `plugins/configurations/<config>.xml`.
   Upgrade by changing `url`; to reinstall, delete its zip in `/var/cache/jellyfin-plugins`.
+- `jellyfin_media_group`, `jellyfin_media_group_id` shared media group (and GID) joined so admins can delete media;
+  unset skips it.
 - `jellyfin_server_name`, `jellyfin_ui_culture`, `jellyfin_metadata_language`, `jellyfin_metadata_country` first-time
   setup defaults (default: hostname, `en-US`, `en`, `US`).
 - `jellyfin_hostname` proxy vhost (e.g. `streaming.internal`); unset skips it.
@@ -26,4 +28,5 @@ and adds its web UI vhost.
 - First-time setup runs through the wizard's API (server name, languages, users, libraries with nothing saved into
   the media folders) only while Jellyfin isn't set up; afterwards, users and libraries are managed in the web UI.
 - Libraries only need read access: give the media folders world-read (e.g. `UMask=0002` on the writers) or mount
-  them read-only.
+  them read-only. Deleting media needs write access (`jellyfin_media_group` on a writable mount).
+- Admins created at first-time setup can delete media, like the wizard's first admin.

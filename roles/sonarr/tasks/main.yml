@@ -14,6 +14,29 @@
     servarr_root_folders: "{{ sonarr_root_folders }}"
     servarr_hostname: "{{ sonarr_hostname | default(none) }}"
 
+# Deleted elsewhere (e.g. Jellyfin), a monitored episode would be downloaded again
+- name: "Read sonarr media management settings"
+  ansible.builtin.uri:
+    url: "http://{{ network_ipv4_address }}:{{ sonarr_port }}/api/v3/config/mediamanagement"
+    headers:
+      X-Api-Key: "{{ sonarr_api_key }}"
+  register: sonarr_media_management
+  no_log: true   # API key
+
+- name: "Unmonitor deleted episodes in sonarr"
+  ansible.builtin.uri:
+    # yamllint disable-line rule:line-length
+    url: "http://{{ network_ipv4_address }}:{{ sonarr_port }}/api/v3/config/mediamanagement/{{ sonarr_media_management.json.id }}"
+    method: "PUT"
+    headers:
+      X-Api-Key: "{{ sonarr_api_key }}"
+    body_format: "json"
+    body: "{{ sonarr_media_management.json | combine({'autoUnmonitorPreviouslyDownloadedEpisodes': true}) }}"
+    status_code: [202]
+  when: not sonarr_media_management.json.autoUnmonitorPreviouslyDownloadedEpisodes
+  changed_when: true
+  no_log: true   # API key
+
 # Listed ones added or updated, others removed (root folders only from Sonarr, never their files)
 - name: "Manage sonarr root folders"
   servarr_resources:

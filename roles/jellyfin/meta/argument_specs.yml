@@ -73,6 +73,12 @@ argument_specs:
             elements: "dict"
             description: "Config keys kept at these values ({key, value}, strings, e.g. 'true')"
             required: true
+      jellyfin_media_group:
+        type: "str"
+        description: "Shared media folders group (e.g. media), joined so Jellyfin can delete media; unset skips it"
+      jellyfin_media_group_id:
+        type: "int"
+        description: "GID for jellyfin_media_group, to match it across containers sharing a bind mount"
       jellyfin_server_name:
         type: "str"
         description: "Server name shown in apps (first-time setup)"

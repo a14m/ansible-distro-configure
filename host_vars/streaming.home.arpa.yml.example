@@ -16,7 +16,7 @@ pve_lxc_gateway: "{{ network_ipv4_gateway }}"
 pve_lxc_dns: "{{ network_ipv4_dns }}"
 pve_lxc_configs:
   - "features: nesting=1"
-  - "mp0: /srv/data,mp=/data,ro=1"   # shared media volume, read-only: Jellyfin can't change or delete media
+  - "mp0: /srv/data,mp=/data"   # shared media volume, writable so Jellyfin admins can delete media
 pve_lxc_ssh_port: 39901
 pve_lxc_ssh_public_key: "ssh-ed25519 AAAA...fMo"
 pve_lxc_ssh_private_key: |
@@ -34,6 +34,8 @@ jellyfin_local_networks:
   - "10.0.0.0/24"   # the LAN; Tailscale clients arrive from the subnet router's LAN IP
 jellyfin_known_proxies:
   - "{{ hostvars['proxy.home.arpa'].network_ipv4_address }}"
+jellyfin_media_group: "media"
+jellyfin_media_group_id: 2000   # same GID in every container sharing /data
 jellyfin_server_name: "Jellyfin"
 jellyfin_users:   # initial passwords, change them in the web UI
   - { name: "alice", password: "CHANGEME", admin: true }   # first admin: the setup admin

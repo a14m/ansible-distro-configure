@@ -14,6 +14,29 @@
     servarr_root_folders: "{{ radarr_root_folders }}"
     servarr_hostname: "{{ radarr_hostname | default(none) }}"
 
+# Deleted elsewhere (e.g. Jellyfin), a monitored movie would be downloaded again
+- name: "Read radarr media management settings"
+  ansible.builtin.uri:
+    url: "http://{{ network_ipv4_address }}:{{ radarr_port }}/api/v3/config/mediamanagement"
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+  register: radarr_media_management
+  no_log: true   # API key
+
+- name: "Unmonitor deleted movies in radarr"
+  ansible.builtin.uri:
+    # yamllint disable-line rule:line-length
+    url: "http://{{ network_ipv4_address }}:{{ radarr_port }}/api/v3/config/mediamanagement/{{ radarr_media_management.json.id }}"
+    method: "PUT"
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    body_format: "json"
+    body: "{{ radarr_media_management.json | combine({'autoUnmonitorPreviouslyDownloadedMovies': true}) }}"
+    status_code: [202]
+  when: not radarr_media_management.json.autoUnmonitorPreviouslyDownloadedMovies
+  changed_when: true
+  no_log: true   # API key
+
 # Listed ones added or updated, others removed (root folders only from Radarr, never their files)
 - name: "Manage radarr root folders"
   servarr_resources:

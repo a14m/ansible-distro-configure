@@ -22,6 +22,24 @@
     update_cache: true
     install_recommends: false
 
+# Deleting media on a shared /data needs its group (same GID in every container)
+- name: "Add jellyfin to the media group"
+  when: jellyfin_media_group is defined
+  become: true
+  block:
+    - name: "Create the media group"
+      ansible.builtin.group:
+        name: "{{ jellyfin_media_group }}"
+        gid: "{{ jellyfin_media_group_id | default(omit) }}"
+        system: true
+
+    - name: "Add the jellyfin user to the media group"
+      ansible.builtin.user:
+        name: "jellyfin"
+        groups: "{{ jellyfin_media_group }}"
+        append: true
+      notify: "Restart jellyfin"
+
 - name: "Ensure jellyfin is enabled and running"
   become: true
   ansible.builtin.systemd_service:
@@ -246,7 +264,8 @@
       register: jellyfin_created_users
       no_log: true
 
-    # New users are normal users; their full policy is sent back with IsAdministrator on
+    # New users are normal users; their full policy is sent back with admin rights and media deletion on, as the
+    # wizard gives the first admin
     - name: "Make the listed jellyfin users admins"
       ansible.builtin.uri:
         url: "{{ jellyfin_api }}/Users/{{ item.json.Id }}/Policy"
@@ -254,7 +273,7 @@
         headers:
           Authorization: '{{ jellyfin_client }}, Token="{{ jellyfin_login.json.AccessToken }}"'
         body_format: "json"
-        body: "{{ item.json.Policy | combine({'IsAdministrator': true}) }}"
+        body: "{{ item.json.Policy | combine({'IsAdministrator': true, 'EnableContentDeletion': true}) }}"
         status_code: [204]
       loop: "{{ jellyfin_created_users.results | selectattr('item.admin', 'defined') | selectattr('item.admin') }}"
       loop_control:
