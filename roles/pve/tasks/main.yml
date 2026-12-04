@@ -105,6 +105,36 @@
   when: pve_backlight is defined
   notify: "Apply backlight"
 
+# Thin pool space freed inside containers is only reclaimed by a trim
+- name: "Schedule weekly LXC fstrim"
+  become: true
+  block:
+    - name: "Deploy LXC fstrim script"
+      ansible.builtin.copy:
+        src: "pve-lxc-fstrim"
+        dest: "/usr/local/bin/pve-lxc-fstrim"
+        owner: "root"
+        group: "root"
+        mode: "0755"
+
+    - name: "Deploy LXC fstrim units"
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: "root"
+        group: "root"
+        mode: "0644"
+      loop:
+        - "pve-lxc-fstrim.service"
+        - "pve-lxc-fstrim.timer"
+
+    - name: "Enable and start LXC fstrim timer"
+      ansible.builtin.systemd_service:
+        name: "pve-lxc-fstrim.timer"
+        enabled: true
+        state: "started"
+        daemon_reload: true
+
 - name: "Create PVE proxy vhost"
   when: pve_hostname is defined
   tags:

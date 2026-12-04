@@ -1,0 +1,6 @@
+[Unit]
+Description=Trim LXC container volumes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pve-lxc-fstrim
