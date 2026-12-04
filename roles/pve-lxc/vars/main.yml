@@ -1,0 +1,6 @@
+---
+# Proxmox options kept in sync on every run (the template and disk only apply at creation)
+pve_lxc_options: >-
+  {{ {'cores': pve_lxc_cores, 'memory': pve_lxc_memory, 'nameserver': pve_lxc_dns,
+      'net0': 'name=eth0,bridge=vmbr0,hwaddr=' ~ pve_lxc_mac ~ ',ip=' ~ pve_lxc_ip ~ ',gw=' ~ pve_lxc_gateway}
+     | combine({'features': pve_lxc_features} if pve_lxc_features else {}, pve_lxc_mounts) }}

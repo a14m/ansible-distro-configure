@@ -41,16 +41,37 @@
     # PVE API not available in containers — requires proxmox-ve package
     - "molecule-notest"
 
-# lineinfile, not blockinfile: PVE's API rewrites this file and strips
-# comment markers, so a marker-based block re-duplicates every run.
-- name: "Append raw LXC config ({{ pve_lxc_id }})"
+# Raw lxc.* lines aren't Proxmox options (only settable in the file, and keys can repeat), so they're only added.
+# lineinfile, not blockinfile: PVE rewrites this file and strips comment markers. Added before any [snapshot] or
+# [pending] section, so they land in the live config
+- name: "Add raw LXC config ({{ pve_lxc_id }})"
   become: true
   ansible.builtin.lineinfile:
     path: "/etc/pve/lxc/{{ pve_lxc_id }}.conf"
     line: "{{ item }}"
-    regexp: "^{{ item | regex_escape }}$"
-  loop: "{{ pve_lxc_configs | default([]) }}"
-  register: pve_lxc_configs_result
+    insertbefore: '^\['
+  loop: "{{ pve_lxc_raw_configs }}"
+  register: pve_lxc_raw_configs_result
+  tags:
+    # PVE API not available in containers — requires proxmox-ve package
+    - "molecule-notest"
+
+# pct, as root: bind mounts and most features are refused to the API user. Proxmox validates and normalizes the
+# values, so a changed one replaces the old and comparing its output before and after shows a change. Options that
+# can't change on a running container stay pending until the restart below
+- name: "Set LXC options ({{ pve_lxc_id }})"
+  become: true
+  vars:
+    pve_lxc_set_args: "{% for key, value in pve_lxc_options.items() %} --{{ key }} {{ value | quote }}{% endfor %}"
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      before=$(pct config {{ pve_lxc_id }})
+      pct set {{ pve_lxc_id }}{{ pve_lxc_set_args }}
+      [ "$before" = "$(pct config {{ pve_lxc_id }})" ] || echo "changed"
+      [ "$(pct config {{ pve_lxc_id }})" = "$(pct config {{ pve_lxc_id }} --current)" ] || echo "pending"
+  register: pve_lxc_options_result
+  changed_when: "'changed' in pve_lxc_options_result.stdout"
   tags:
     # PVE API not available in containers — requires proxmox-ve package
     - "molecule-notest"
@@ -74,7 +95,7 @@
 # be resolved using whatever pve_lxc_id is current when handlers flush, not
 # the id from the iteration that notified it — so a later container in the
 # loop can hijack the restart of an earlier one.
-- name: "Restart LXC container for raw config changes ({{ pve_lxc_id }})"
+- name: "Restart LXC container for config changes ({{ pve_lxc_id }})"
   # noqa: no-handler
   become: true
   community.proxmox.proxmox:
@@ -86,8 +107,10 @@
     vmid: "{{ pve_lxc_id }}"
     hostname: "{{ pve_lxc_hostname }}"
     state: restarted
-  # A container created in this run already started with its raw config, and its first boot may not stop in time
-  when: pve_lxc_configs_result is changed and pve_lxc_provision_result is not changed
+  # A container created in this run already started with its config, and its first boot may not stop in time
+  when: >-
+    (pve_lxc_raw_configs_result is changed or 'pending' in pve_lxc_options_result.stdout | default(''))
+    and pve_lxc_provision_result is not changed
   tags:
     # PVE API not available in containers — requires proxmox-ve package
     - "molecule-notest"

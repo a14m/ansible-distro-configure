@@ -14,9 +14,9 @@ pve_lxc_mac: "BC:24:11:00:00:0B"
 pve_lxc_ip: "{{ network_ipv4_address }}/24"
 pve_lxc_gateway: "{{ network_ipv4_gateway }}"
 pve_lxc_dns: "{{ network_ipv4_dns }}"
-pve_lxc_configs:
-  - "features: nesting=1"
-  - "mp0: /srv/data,mp=/data"   # shared media volume
+pve_lxc_features: "nesting=1"
+pve_lxc_mounts:
+  mp0: "/srv/data,mp=/data"   # shared media volume
 # DNS comes only from the VPN (systemd-resolved); PVE should not overwrite /etc/resolv.conf in the container
 pve_lxc_ignore_resolv_conf: true
 pve_lxc_ssh_port: 2222

@@ -42,11 +42,21 @@ argument_specs:
         type: "str"
         description: "Container DNS server"
         default: "10.0.0.1"
-      pve_lxc_configs:
+      pve_lxc_features:
+        type: "str"
+        description: "Proxmox features option, as pct config prints it (e.g. nesting=1,keyctl=1); empty leaves it"
+        default: ""
+      pve_lxc_mounts:
+        type: "dict"
+        description: "Mount points as Proxmox options, mpN to its value (e.g. {mp0: /srv/data,mp=/data})"
+        default: {}
+      pve_lxc_raw_configs:
         type: "list"
         elements: "str"
-        description: "Individual raw lxc.conf lines to ensure are present (e.g. device passthrough)"
-        required: false
+        description: >-
+          Raw lxc.* lines (e.g. device passthrough), for what Proxmox options don't cover. Only added: remove a
+          changed or dropped line from /etc/pve/lxc/<id>.conf by hand
+        default: []
       pve_lxc_ignore_resolv_conf:
         type: "bool"
         description: >-

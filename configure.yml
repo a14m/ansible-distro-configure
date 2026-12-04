@@ -166,7 +166,9 @@
         pve_lxc_ip: "{{ hostvars[service_host].pve_lxc_ip }}"
         pve_lxc_gateway: "{{ hostvars[service_host].pve_lxc_gateway }}"
         pve_lxc_dns: "{{ hostvars[service_host].pve_lxc_dns }}"
-        pve_lxc_configs: "{{ hostvars[service_host].pve_lxc_configs | default([]) }}"
+        pve_lxc_features: "{{ hostvars[service_host].pve_lxc_features | default('') }}"
+        pve_lxc_mounts: "{{ hostvars[service_host].pve_lxc_mounts | default({}) }}"
+        pve_lxc_raw_configs: "{{ hostvars[service_host].pve_lxc_raw_configs | default([]) }}"
         pve_lxc_ignore_resolv_conf: "{{ hostvars[service_host].pve_lxc_ignore_resolv_conf | default(false) }}"
       loop: "{{ groups['containers'] }}"
       loop_control:
