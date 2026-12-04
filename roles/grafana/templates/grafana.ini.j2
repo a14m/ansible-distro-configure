@@ -1,10 +1,8 @@
 [server]
 http_port = {{ grafana_port }}
 {% if grafana_hostname is defined %}
-    {% if vhost_proxy_type == "caddy" %}
+    {% if vhost_proxy_type in ["caddy", "nginx"] %}
 root_url = https://{{ grafana_hostname }}/
-    {% elif vhost_proxy_type == "nginx" %}
-root_url = http://{{ grafana_hostname }}/
     {% else %}
 root_url = http://localhost:{{ grafana_port }}/
     {% endif %}
