@@ -51,10 +51,10 @@ for this, RFC 9476). Override any `*.internal` name with the role's `*_hostname`
 
 | Service | `*.home.arpa` | `*.internal` | Description |
 | --- | --- | --- | --- |
-| Pi-hole | [`dns.home.arpa`](http://dns.home.arpa:8081/) | [`dns.internal`](https://dns.internal) | DNS filtering and ad blocking |
-| WireGuard Portal | [`vpn.home.arpa`](http://vpn.home.arpa:8080/) | [`vpn.internal`](https://vpn.internal) | WireGuard VPN management UI |
-| Garage S3 API | [`s3.home.arpa`](http://s3.home.arpa:3900/) | [`s3.internal`](https://s3.internal) | S3-compatible object store API |
-| Garage webui | [`s3.home.arpa`](http://s3.home.arpa:3909/) | [`web.s3.internal`](https://web.s3.internal) | Garage admin UI |
+| Pi-hole | [dns.home.arpa](http://dns.home.arpa:8081/admin/) | [`dns.internal`](https://dns.internal) | DNS filtering and ad blocking |
+| WireGuard Portal | [vpn.home.arpa](http://vpn.home.arpa:8080/login) | [`vpn.internal`](https://vpn.internal) | WireGuard VPN management UI |
+| Garage S3 API | s3.home.arpa | [`s3.internal`](https://s3.internal) | S3-compatible object store API |
+| Garage webui | s3.home.arpa | [`web.s3.internal`](https://web.s3.internal) | Garage admin UI |
 
 ### LXC containers on Proxmox VE
 
@@ -62,14 +62,14 @@ Each container runs on the node set by `pve_lxc_node` in its `host_vars`
 
 | Service | `*.home.arpa` | `*.internal` | Description |
 | --- | --- | --- | --- |
-| Grafana | [`monitor.home.arpa`](http://monitor.home.arpa:3000/) | [`monitor.internal`](https://monitor.internal) | Metrics dashboards |
-| Prometheus | [`metrics.home.arpa`](http://metrics.home.arpa:9090/) | [`metrics.internal`](https://metrics.internal) | Metrics collection |
+| Grafana | monitor.home.arpa | [`monitor.internal`](https://monitor.internal) | Metrics dashboards |
+| Prometheus | metrics.home.arpa | [`metrics.internal`](https://metrics.internal) | Metrics collection |
 | cgit | [`git.home.arpa`](http://git.home.arpa:3000/) | - | Git browsing and SSH push/clone |
 | Radicale | [`caldav.home.arpa`](http://caldav.home.arpa:5232/.web/) | - | CalDAV/CardDAV server |
 | Tailscale | `tailscale-01.home.arpa`<br>`tailscale-02.home.arpa` | - | Subnet routers and exit nodes |
 | Headscale | `headscale.home.arpa` | - | Tailscale control server |
 | Loki | `logs.home.arpa` | - | Log aggregation |
-| Wallos | [`subscriptions.home.arpa`](http://subscriptions.home.arpa:8282/) | [`subscriptions.internal`](https://subscriptions.internal) | Subscription tracker |
+| Wallos | subscriptions.home.arpa | [`subscriptions.internal`](https://subscriptions.internal) | Subscription tracker |
 | CouchDB | `notes.home.arpa` | [`notes.internal`](https://notes.internal) | Obsidian LiveSync backend |
 | qBittorrent | `downloads.home.arpa` | [`downloads.internal`](https://downloads.internal) | Torrent client (VPN) |
 | Prowlarr | `downloads.home.arpa` | [`search.internal`](https://search.internal) | Indexer manager |
