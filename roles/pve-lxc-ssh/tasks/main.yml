@@ -7,7 +7,7 @@
       . /etc/os-release;
       case $ID in
         alpine) apk info -e openssh ;;
-        debian|ubuntu) dpkg -l openssh-server ;;
+        debian|ubuntu) dpkg -s openssh-server 2>/dev/null | grep -q "^Status: install ok installed" ;;
         *) echo "Unsupported distro: $ID" && exit 1 ;;
       esac;'
   register: pve_lxc_ssh_check
@@ -32,55 +32,66 @@
       esac;'
   changed_when: true
 
-- name: "Configure openssh ({{ pve_lxc_id }})"
+# Each file is replaced only when its content differs, so an unchanged run changes nothing and keeps sshd running
+- name: "Deploy sshd host key and config ({{ pve_lxc_id }})"
   become: true
+  ansible.builtin.command:
+    cmd: >
+      pct exec {{ pve_lxc_id }} -- sh -c
+      'set -e; umask 077; cat > "$1.new"; chmod {{ item.mode }} "$1.new";
+      if cmp -s "$1.new" "$1"; then rm "$1.new"; else mv "$1.new" "$1"; echo changed; fi' sh {{ item.path }}
+    stdin: "{{ item.content }}"
+    stdin_add_newline: false
+  loop:
+    - { path: "/etc/ssh/ssh_host_ed25519_key", mode: "0600", content: "{{ pve_lxc_ssh_private_key | trim }}\n" }
+    - { path: "/etc/ssh/ssh_host_ed25519_key.pub", mode: "0644", content: "{{ pve_lxc_ssh_public_key | trim }}\n" }
+    - { path: "/etc/ssh/sshd_config", mode: "0640", content: "{{ lookup('template', 'sshd_config.j2') }}" }
+  loop_control:
+    label: "{{ item.path }}"
+  register: pve_lxc_ssh_files
+  changed_when: "'changed' in pve_lxc_ssh_files.stdout"
+  no_log: "{{ item.path.endswith('_key') }}"   # the private key
   tags:
     - "molecule-notest"
-  block:
-    - name: "Deploy ssh host private key ({{ pve_lxc_id }})"
-      no_log: true
-      ansible.builtin.command:
-        cmd: >
-          pct exec {{ pve_lxc_id }} -- sh -c
-          'umask 077; cat > /etc/ssh/ssh_host_ed25519_key'
-        stdin: "{{ pve_lxc_ssh_private_key | trim }}\n"
-      changed_when: true
 
-    - name: "Deploy ssh host public key ({{ pve_lxc_id }})"
-      ansible.builtin.command:
-        cmd: >
-          pct exec {{ pve_lxc_id }} -- sh -c
-          'cat > /etc/ssh/ssh_host_ed25519_key.pub; chmod 0644 /etc/ssh/ssh_host_ed25519_key.pub'
-        stdin: "{{ pve_lxc_ssh_public_key | trim }}\n"
-      changed_when: true
+# sshd runs as ssh.service: with ssh.socket active, systemd owns the listening port (set in the socket unit, not by
+# Port in sshd_config), so the socket is stopped and disabled
+- name: "Enable and start sshd ({{ pve_lxc_id }})"
+  become: true
+  ansible.builtin.command:
+    cmd: >
+      pct exec {{ pve_lxc_id }} -- sh -c
+      'set -e; . /etc/os-release;
+      case $ID in
+        alpine)
+          if ! rc-update show default | grep -qw sshd; then rc-update add sshd default >/dev/null; echo changed; fi;
+          if ! rc-service sshd status >/dev/null 2>&1; then rc-service sshd start >/dev/null; echo changed; fi ;;
+        debian|ubuntu)
+          if systemctl is-enabled -q ssh.socket 2>/dev/null || systemctl is-active -q ssh.socket; then
+            systemctl disable --now ssh.socket; echo changed;
+          fi;
+          if ! systemctl is-enabled -q ssh.service; then systemctl enable ssh.service; echo changed; fi;
+          if ! systemctl is-active -q ssh.service; then systemctl start ssh.service; echo changed; fi ;;
+        *) echo "Unsupported distro: $ID" && exit 1 ;;
+      esac'
+  register: pve_lxc_ssh_service
+  changed_when: "'changed' in pve_lxc_ssh_service.stdout"
+  tags:
+    - "molecule-notest"
 
-    - name: "Render sshd_config ({{ pve_lxc_id }})"
-      ansible.builtin.template:
-        src: "sshd_config.j2"
-        dest: "/tmp/sshd_config_{{ pve_lxc_id }}"
-        mode: "0600"
-
-    - name: "Push sshd_config into container ({{ pve_lxc_id }})"
-      ansible.builtin.command:
-        cmd: pct push {{ pve_lxc_id }} /tmp/sshd_config_{{ pve_lxc_id }} /etc/ssh/sshd_config --perms 0640
-      changed_when: true
-
-    - name: "Remove temp sshd_config ({{ pve_lxc_id }})"
-      ansible.builtin.file:
-        path: "/tmp/sshd_config_{{ pve_lxc_id }}"
-        state: absent
-
-    - name: "Enable and start sshd ({{ pve_lxc_id }})"
-      ansible.builtin.command:
-        cmd: >
-          pct exec {{ pve_lxc_id }} -- sh -c
-          '. /etc/os-release;
-          case $ID in
-            alpine) rc-update add sshd default; rc-service sshd restart ;;
-            debian|ubuntu)
-              systemctl disable --now ssh.socket 2>/dev/null;
-              systemctl enable --now ssh.service;
-              systemctl restart ssh.service ;;
-            *) echo "Unsupported distro: $ID" && exit 1 ;;
-          esac'
-      changed_when: true
+# A plain task, not a handler: this role runs in a loop over containers (see pve-lxc's restart)
+- name: "Restart sshd for changed files ({{ pve_lxc_id }})"   # noqa: no-handler
+  become: true
+  ansible.builtin.command:
+    cmd: >
+      pct exec {{ pve_lxc_id }} -- sh -c
+      '. /etc/os-release;
+      case $ID in
+        alpine) rc-service sshd restart ;;
+        debian|ubuntu) systemctl restart ssh.service ;;
+        *) echo "Unsupported distro: $ID" && exit 1 ;;
+      esac'
+  when: pve_lxc_ssh_files is changed
+  changed_when: true
+  tags:
+    - "molecule-notest"
