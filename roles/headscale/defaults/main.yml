@@ -2,7 +2,7 @@
 # Pins the Debian/Ubuntu .deb download only - Alpine tracks whatever apk's
 # edge/community repo currently has (same pattern as the tailscale role).
 # Keep in sync with that when bumping.
-headscale_version: "0.29.3"
+headscale_version: "0.29.8"
 headscale_port: 8080
 headscale_metrics_port: 9090
 headscale_vhost_port: 8443
