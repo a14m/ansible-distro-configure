@@ -7,13 +7,24 @@
     mode: "0755"
   loop: "{{ font_nerd_fonts }}"
 
-- name: "Download and extract Nerd Fonts"
+- name: "Download Nerd Fonts"
+  ansible.builtin.include_role:
+    name: "github-release"
+  vars:
+    github_release_repo: "ryanoasis/nerd-fonts"
+    github_release_version: "v{{ item.version }}"
+    github_release_asset: "{{ item.name }}.tar.xz"
+    github_release_checksums: "SHA-256.txt"
+    github_release_dest: "/tmp/{{ item.name }}-{{ item.version }}.tar.xz"
+    github_release_mode: "0644"
+  loop: "{{ font_nerd_fonts }}"
+
+- name: "Extract Nerd Fonts"
   become: true
   ansible.builtin.unarchive:
-    src: "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ item.version }}/{{ item.name }}.tar.xz"
+    src: "/tmp/{{ item.name }}-{{ item.version }}.tar.xz"
     dest: "/usr/share/fonts/nerd-fonts/{{ item.name }}"
     remote_src: true
-    creates: "/usr/share/fonts/nerd-fonts/{{ item.name }}/{{ item.name }}NerdFont-Regular.ttf"
   loop: "{{ font_nerd_fonts }}"
   notify:
     - "Update font-cache"

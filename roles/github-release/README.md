@@ -15,4 +15,5 @@ github_release_dest: "/usr/bin/headscale"
 ## Notes
 
 - `latest` looks up the newest release tag in the GitHub API (60 unauthenticated requests per hour per IP), and
-  can upgrade on any run. `github_release_tag` holds the tag, for asset names with the version in them.
+  can upgrade on any run. `github_release_tag` holds the tag, for asset names with the version in them; after
+  the role, the tag is in `github_release_latest.json.tag_name`.

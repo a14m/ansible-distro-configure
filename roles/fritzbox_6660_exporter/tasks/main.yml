@@ -23,21 +23,21 @@
     group: "root"
     mode: "0755"
 
-- name: "Check if fritzbox_6660_exporter is installed"
-  ansible.builtin.stat:
-    path: "{{ fritzbox_6660_exporter_install_dir }}/fritzbox_exporter"
-  register: fritzbox_6660_exporter_binary
+# Upstream publishes a rolling release tagged "latest"
+- name: "Download fritzbox_6660_exporter"
+  ansible.builtin.include_role:
+    name: "github-release"
+  vars:
+    github_release_repo: "sberk42/fritzbox_exporter"
+    github_release_version: "latest"
+    github_release_asset: "fritzbox_exporter-latest-linux-{{ github_release_arch }}.tar.gz"
+    github_release_dest: "/tmp/fritzbox_exporter.tar.gz"
+    github_release_mode: "0644"
 
 - name: "Install fritzbox_6660_exporter"
   become: true
-  when: not fritzbox_6660_exporter_binary.stat.exists
-  vars:
-    fritzbox_6660_exporter_arch: >-
-      {{ {'x86_64': 'amd64', 'aarch64': 'arm64', 'armv7l': 'arm'}[ansible_facts.architecture] }}
   ansible.builtin.unarchive:
-    src: >-
-      https://github.com/sberk42/fritzbox_exporter/releases/download/latest/fritzbox_exporter-latest-linux-{{
-      fritzbox_6660_exporter_arch }}.tar.gz
+    src: "/tmp/fritzbox_exporter.tar.gz"
     dest: "{{ fritzbox_6660_exporter_install_dir }}"
     remote_src: true
     owner: "root"
