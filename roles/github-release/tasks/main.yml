@@ -1,0 +1,23 @@
+---
+- name: "Find latest release tag ({{ github_release_repo }})"
+  ansible.builtin.uri:
+    url: "https://api.github.com/repos/{{ github_release_repo }}/releases/latest"
+  register: github_release_latest
+  check_mode: false   # read-only lookup
+  when: github_release_version == "latest"
+
+- name: "Download release asset ({{ github_release_repo }})"
+  become: true
+  vars:
+    github_release_url: "https://github.com/{{ github_release_repo }}/releases/download/{{ github_release_tag }}"
+  ansible.builtin.get_url:
+    url: "{{ github_release_url }}/{{ github_release_asset }}"
+    dest: "{{ github_release_dest }}"
+    checksum: >-
+      {{ 'sha256:' ~ github_release_url ~ '/' ~ github_release_checksums if github_release_checksums else omit }}
+    # Without a checksum, get_url skips an existing dest; force compares the download instead
+    force: "{{ not github_release_checksums }}"
+    owner: "root"
+    group: "root"
+    mode: "{{ github_release_mode }}"
+  notify: "{{ github_release_notify }}"

@@ -8,8 +8,8 @@ argument_specs:
         required: true
       headscale_version:
         type: "str"
-        description: "Pins the Debian/Ubuntu .deb download - Alpine tracks apk's edge/community repo"
-        default: "0.29.3"
+        description: "headscale release from GitHub: the binary on Alpine, the .deb on Debian/Ubuntu"
+        default: "0.29.8"
       headscale_port:
         type: "int"
         description: "Port headscale's plain-HTTP control API binds on, all interfaces"

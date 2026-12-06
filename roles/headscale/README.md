@@ -1,7 +1,8 @@
 # Headscale Role
 
-Self-hosted Tailscale control server. Alpine (apk edge/community) or Debian/Ubuntu (`.deb`). Serves plain
-HTTP on `headscale_port` - a reverse proxy in front terminates TLS (Caddy; not Cloudflare Tunnel, it strips
+Self-hosted Tailscale control server, `headscale_version` from GitHub releases: the binary on Alpine (with this
+role's OpenRC script), the `.deb` on Debian/Ubuntu. Serves plain HTTP on `headscale_port` - a
+reverse proxy in front terminates TLS (Caddy; not Cloudflare Tunnel, it strips
 the control protocol's `Upgrade` header).
 
 ## Required Variables

@@ -1,0 +1,33 @@
+---
+argument_specs:
+  main:
+    options:
+      github_release_repo:
+        type: "str"
+        description: "GitHub repository as owner/name, e.g. juanfont/headscale"
+        required: true
+      github_release_version:
+        type: "str"
+        description: "Release tag to download, e.g. v0.29.8, or latest"
+        required: true
+      github_release_asset:
+        type: "str"
+        description: "Asset file name in the release; may use github_release_arch (amd64/arm64) and github_release_tag"
+        required: true
+      github_release_dest:
+        type: "str"
+        description: "Absolute path to download the asset to"
+        required: true
+      github_release_checksums:
+        type: "str"
+        description: "sha256 checksums file in the same release, e.g. checksums.txt; empty skips verification"
+        default: ""
+      github_release_mode:
+        type: "str"
+        description: "File mode of the downloaded asset"
+        default: "0755"
+      github_release_notify:
+        type: "list"
+        elements: "str"
+        description: "Handlers to notify when the asset changes"
+        default: []

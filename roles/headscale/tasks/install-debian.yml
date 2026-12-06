@@ -1,19 +1,16 @@
 ---
-- name: "Determine headscale package architecture"
-  ansible.builtin.set_fact:
-    headscale_arch: "{{ 'arm64' if ansible_facts.architecture == 'aarch64' else 'amd64' }}"
-
 - name: "Download headscale package"
-  become: true
+  ansible.builtin.include_role:
+    name: "github-release"
   vars:
-    headscale_release_url: "https://github.com/juanfont/headscale/releases/download/v{{ headscale_version }}"
-  ansible.builtin.get_url:
-    url: "{{ headscale_release_url }}/headscale_{{ headscale_version }}_linux_{{ headscale_arch }}.deb"
-    dest: "/tmp/headscale_{{ headscale_version }}_linux_{{ headscale_arch }}.deb"
-    checksum: "sha256:{{ headscale_release_url }}/checksums.txt"
-    mode: "0644"
+    github_release_repo: "juanfont/headscale"
+    github_release_version: "v{{ headscale_version }}"
+    github_release_asset: "headscale_{{ headscale_version }}_linux_{{ github_release_arch }}.deb"
+    github_release_checksums: "checksums.txt"
+    github_release_dest: "/tmp/headscale_{{ headscale_version }}.deb"
+    github_release_mode: "0644"
 
 - name: "Install headscale package"
   become: true
   ansible.builtin.apt:
-    deb: "/tmp/headscale_{{ headscale_version }}_linux_{{ headscale_arch }}.deb"
+    deb: "/tmp/headscale_{{ headscale_version }}.deb"

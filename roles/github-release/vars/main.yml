@@ -1,0 +1,6 @@
+---
+github_release_arch: "{{ 'arm64' if ansible_facts.architecture == 'aarch64' else 'amd64' }}"
+# Until the latest release is looked up (the argument check renders the asset name first), the tag reads "latest"
+github_release_tag: >-
+  {{ github_release_latest.json.tag_name | default('latest') if github_release_version == 'latest'
+  else github_release_version }}

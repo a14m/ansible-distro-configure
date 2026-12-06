@@ -2,7 +2,7 @@
 - name: "Include OS-specific installation tasks"
   ansible.builtin.include_tasks: "install-{{ ansible_facts.os_family | lower }}.yml"
 
-# /var/lib/headscale ownership is (re)established by the package itself on
+# /var/lib/headscale ownership is (re)established by the service on
 # every start - OpenRC's init script via checkpath, systemd's unit via
 # StateDirectory= - so this role does not manage that directory directly.
 

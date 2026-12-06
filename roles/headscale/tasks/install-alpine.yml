@@ -1,21 +1,47 @@
 ---
-- name: "Add edge community repository for headscale"
+- name: "Create headscale group"
   become: true
-  ansible.builtin.lineinfile:
-    path: "/etc/apk/repositories"
-    line: "@edge http://dl-cdn.alpinelinux.org/alpine/edge/community"
-    state: "present"
+  ansible.builtin.group:
+    name: "headscale"
+    system: true
 
-- name: "Update apk package cache"
+- name: "Create headscale user"
   become: true
-  community.general.apk:
-    update_cache: true
-  changed_when: false
+  ansible.builtin.user:
+    name: "headscale"
+    group: "headscale"
+    system: true
+    home: "/var/lib/headscale"
+    create_home: false
+    shell: "/sbin/nologin"
 
-- name: "Ensure headscale is installed"
+- name: "Create headscale config folder"
   become: true
-  ansible.builtin.package:
-    name:
-      - "headscale@edge"
-      - "headscale-openrc@edge"
-    state: "present"
+  ansible.builtin.file:
+    path: "/etc/headscale"
+    state: "directory"
+    owner: "headscale"
+    group: "headscale"
+    mode: "0755"
+
+# apk edge lags upstream releases
+- name: "Install headscale binary"
+  ansible.builtin.include_role:
+    name: "github-release"
+  vars:
+    github_release_repo: "juanfont/headscale"
+    github_release_version: "v{{ headscale_version }}"
+    github_release_asset: "headscale_{{ headscale_version }}_linux_{{ github_release_arch }}"
+    github_release_checksums: "checksums.txt"
+    github_release_dest: "/usr/bin/headscale"
+    github_release_notify: ["Restart headscale"]
+
+- name: "Deploy headscale OpenRC service"
+  become: true
+  ansible.builtin.copy:
+    src: "headscale.initd"
+    dest: "/etc/init.d/headscale"
+    owner: "root"
+    group: "root"
+    mode: "0755"
+  notify: "Restart headscale"
