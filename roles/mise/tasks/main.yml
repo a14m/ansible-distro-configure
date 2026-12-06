@@ -1,25 +1,15 @@
 ---
-- name: "Set mise arch"
-  ansible.builtin.set_fact:
-    _mise_arch: "{{ 'arm64' if ansible_facts.architecture == 'aarch64' else 'x64' }}"
-
-- name: "Set mise URL (latest)"
-  ansible.builtin.set_fact:
-    _mise_url: "https://mise.jdx.dev/mise-latest-linux-{{ _mise_arch }}-musl"
-  when: mise_version == 'latest'
-
-- name: "Set mise URL (versioned)"
-  ansible.builtin.set_fact:
-    _mise_url: "https://github.com/jdx/mise/releases/download/v{{ mise_version }}/\
-      mise-v{{ mise_version }}-linux-{{ _mise_arch }}-musl"
-  when: mise_version != 'latest'
-
 - name: "Download mise binary"
-  become: true
-  ansible.builtin.get_url:
-    url: "{{ _mise_url }}"
-    dest: "/usr/local/bin/mise"
-    mode: "0755"
+  ansible.builtin.include_role:
+    name: "github-release"
+  vars:
+    github_release_repo: "jdx/mise"
+    github_release_version: "{{ mise_version if mise_version == 'latest' else 'v' ~ mise_version }}"
+    # mise names amd64 x64
+    github_release_asset: >-
+      mise-{{ github_release_tag }}-linux-{{ 'x64' if github_release_arch == 'amd64' else github_release_arch }}-musl
+    github_release_checksums: "SHASUMS256.txt"
+    github_release_dest: "/usr/local/bin/mise"
 
 - name: "Add mise activation to bash"
   ansible.builtin.blockinfile:

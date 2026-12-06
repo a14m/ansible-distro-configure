@@ -1,24 +1,13 @@
 ---
 - name: "Install garage-webui binary"
-  become: true
+  ansible.builtin.include_role:
+    name: "github-release"
   vars:
-    garage_webui_arch: "{{ 'arm64' if ansible_facts.architecture == 'aarch64' else 'amd64' }}"
-    # yamllint disable-line rule:line-length
-    garage_webui_url: "https://github.com/khairul169/garage-webui/releases/download/{{ garage_webui_version }}/garage-webui-v{{ garage_webui_version }}-linux-{{ garage_webui_arch }}"
-  block:
-    - name: "Check if garage-webui is installed"
-      ansible.builtin.stat:
-        path: "/usr/local/bin/garage-webui"
-      register: garage_webui_binary_check
-
-    - name: "Download garage-webui binary"
-      when: not garage_webui_binary_check.stat.exists
-      ansible.builtin.get_url:
-        url: "{{ garage_webui_url }}"
-        dest: "/usr/local/bin/garage-webui"
-        mode: "0755"
-        owner: "root"
-        group: "root"
+    github_release_repo: "khairul169/garage-webui"
+    github_release_version: "{{ garage_webui_version }}"
+    github_release_asset: "garage-webui-v{{ garage_webui_version }}-linux-{{ github_release_arch }}"
+    github_release_dest: "/usr/local/bin/garage-webui"
+    github_release_notify: ["Restart garage-webui"]
 
 - name: "Configure garage-webui"
   become: true

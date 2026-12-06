@@ -1,19 +1,14 @@
 ---
-- name: "Set cloudflared arch"
-  ansible.builtin.set_fact:
-    _cloudflared_arch: "{{ 'arm64' if ansible_facts.architecture == 'aarch64' else 'amd64' }}"
-
-# Not packaged for Alpine; force re-downloads latest, changed only when it differs
+# Not packaged for Alpine
 - name: "Download cloudflared binary"
-  become: true
-  ansible.builtin.get_url:
-    url: "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-{{ _cloudflared_arch }}"
-    dest: "/usr/local/bin/cloudflared"
-    mode: "0755"
-    owner: "root"
-    group: "root"
-    force: true
-  notify: "Restart cloudflared"
+  ansible.builtin.include_role:
+    name: "github-release"
+  vars:
+    github_release_repo: "cloudflare/cloudflared"
+    github_release_version: "latest"
+    github_release_asset: "cloudflared-linux-{{ github_release_arch }}"
+    github_release_dest: "/usr/local/bin/cloudflared"
+    github_release_notify: ["Restart cloudflared"]
 
 - name: "Deploy cloudflared OpenRC service"
   become: true
