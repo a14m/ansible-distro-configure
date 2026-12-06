@@ -45,3 +45,18 @@
     group: "root"
     mode: "0755"
   notify: "Restart headscale"
+
+# The OpenRC service's log; copytruncate because headscale can't reopen it
+- name: "Rotate headscale log in place"
+  become: true
+  ansible.builtin.copy:
+    dest: "/etc/logrotate.d/headscale"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+    content: |
+      /var/log/headscale.log {
+        missingok
+        notifempty
+        copytruncate
+      }
